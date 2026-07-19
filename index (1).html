@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Nocturne Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void-1:#07070b;
+    --void-2:#111018;
+    --parchment:#efe6d2;
+    --parchment-shadow:#d9cba3;
+    --ink:#2c2313;
+    --ink-soft:#6b5d43;
+    --gold:#c9a24b;
+    --gold-bright:#f2c465;
+    --ember:#ff8c42;
+    --wax:#8c2430;
+    --wax-bright:#b5303e;
+    --shadow: 0 40px 90px rgba(0,0,0,0.65);
+    --radius: 4px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'EB Garamond', Georgia, serif;
+    background:
+      radial-gradient(700px 500px at 82% 8%, rgba(242,196,101,0.16), transparent 60%),
+      radial-gradient(900px 700px at 15% 90%, rgba(139,80,20,0.08), transparent 60%),
+      linear-gradient(160deg, var(--void-1), var(--void-2) 65%);
+    color:var(--ink);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:64px 16px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* floating embers / dust in the void */
+  .mote{
+    position:fixed;
+    bottom:-10px;
+    width:3px; height:3px;
+    border-radius:50%;
+    background:var(--gold-bright);
+    opacity:0;
+    filter: blur(0.4px);
+    animation: rise linear infinite;
+    pointer-events:none;
+  }
+  .mote:nth-child(1){ left:8%;  animation-duration:9s;  animation-delay:0s;  }
+  .mote:nth-child(2){ left:22%; animation-duration:12s; animation-delay:2s;  }
+  .mote:nth-child(3){ left:41%; animation-duration:8s;  animation-delay:4s;  }
+  .mote:nth-child(4){ left:63%; animation-duration:13s; animation-delay:1s;  }
+  .mote:nth-child(5){ left:77%; animation-duration:10s; animation-delay:5s;  }
+  .mote:nth-child(6){ left:90%; animation-duration:11s; animation-delay:3s;  }
+  @keyframes rise{
+    0%{ transform:translateY(0) translateX(0); opacity:0; }
+    10%{ opacity:0.7; }
+    90%{ opacity:0.3; }
+    100%{ transform:translateY(-100vh) translateX(20px); opacity:0; }
+  }
+
+  .sheet{
+    width:100%;
+    max-width:540px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.03), transparent 20%),
+      var(--parchment);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow), 0 0 0 1px rgba(0,0,0,0.4), 0 0 120px rgba(242,196,101,0.06);
+    padding:44px 40px 26px;
+    position:relative;
+    z-index:1;
+    animation: unfurl .6s cubic-bezier(.2,.8,.2,1);
+    clip-path: polygon(
+      0% 6px, 5% 0px, 10% 5px, 15% 1px, 20% 6px, 25% 0px, 30% 5px, 35% 1px, 40% 6px,
+      45% 0px, 50% 5px, 55% 1px, 60% 6px, 65% 0px, 70% 5px, 75% 1px, 80% 6px,
+      85% 0px, 90% 5px, 95% 1px, 100% 6px,
+      100% 100%, 0% 100%
+    );
+  }
+  @keyframes unfurl{
+    from{ opacity:0; transform:translateY(24px) scale(0.97); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  .sheet::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(139,94,60,0.035) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at 20% 10%, rgba(139,94,60,0.06), transparent 45%),
+      radial-gradient(ellipse at 85% 80%, rgba(139,94,60,0.07), transparent 50%);
+    pointer-events:none;
+    mix-blend-mode:multiply;
+  }
+
+  header{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:18px;
+    margin-bottom:26px;
+    position:relative;
+    z-index:1;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--wax);
+    margin:0 0 8px;
+    font-weight:600;
+  }
+  h1{
+    margin:0 0 4px;
+    font-family:'Playfair Display', serif;
+    font-size:32px;
+    font-weight:700;
+    font-style:italic;
+    letter-spacing:0.005em;
+    color:var(--ink);
+  }
+  .date{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+
+  /* --- candle: the signature element --- */
+  .candle-wrap{
+    flex-shrink:0;
+    width:52px;
+    height:92px;
+    position:relative;
+  }
+  #flameGlow{ transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); transform-origin:50% 100%; }
+  #flameCore{ transition: transform .6s cubic-bezier(.2,.8,.2,1); transform-origin:50% 100%; animation: flicker 2.6s ease-in-out infinite; }
+  @keyframes flicker{
+    0%,100%{ transform:scaleY(1) scaleX(1) rotate(0deg); }
+    25%{ transform:scaleY(1.05) scaleX(0.97) rotate(-1.5deg); }
+    50%{ transform:scaleY(0.96) scaleX(1.03) rotate(1deg); }
+    75%{ transform:scaleY(1.03) scaleX(0.98) rotate(-0.5deg); }
+  }
+
+  .input-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:22px;
+    position:relative;
+    z-index:1;
+  }
+  .input-row input{
+    flex:1;
+    font-family:'EB Garamond', serif;
+    font-size:16px;
+    font-style:italic;
+    padding:12px 16px;
+    border:none;
+    border-bottom:1.5px solid var(--parchment-shadow);
+    border-radius:0;
+    background:transparent;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .2s ease;
+  }
+  .input-row input::placeholder{ color:var(--ink-soft); opacity:0.7; }
+  .input-row input:focus{ border-color:var(--wax); }
+  .input-row button{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:0.04em;
+    padding:0 18px;
+    border:none;
+    border-radius:2px;
+    background:var(--ink);
+    color:var(--parchment);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .input-row button:hover{ background:var(--wax); }
+  .input-row button:active{ transform:scale(0.94); }
+
+  .stats{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-bottom:14px;
+    margin-bottom:6px;
+    border-bottom:1px solid var(--parchment-shadow);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:0.03em;
+    position:relative;
+    z-index:1;
+  }
+  .filters{ display:flex; gap:2px; }
+  .filters button{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    font-weight:500;
+    padding:4px 10px;
+    border-radius:2px;
+    border:none;
+    background:transparent;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:all .18s ease;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .filters button.active{
+    background:var(--ink);
+    color:var(--parchment);
+  }
+
+  ul#list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    z-index:1;
+  }
+
+  li{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 2px;
+    border-bottom:1px dotted var(--parchment-shadow);
+    transition:opacity .25s ease;
+    animation: inkbleed .35s ease;
+  }
+  @keyframes inkbleed{
+    from{ opacity:0; filter:blur(3px); transform:translateX(-4px); }
+    to{ opacity:1; filter:blur(0); transform:translateX(0); }
+  }
+  li.removing{
+    animation: burnaway .4s ease forwards;
+  }
+  @keyframes burnaway{
+    to{ opacity:0; transform:translateX(10px) scale(0.96); max-height:0; padding:0; margin:0; }
+  }
+
+  .seal{
+    flex-shrink:0;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    border:1.5px solid var(--ink-soft);
+    cursor:pointer;
+    position:relative;
+    transition:border-color .2s ease;
+    background:transparent;
+  }
+  .seal:hover{ border-color:var(--wax); }
+  .seal::before{
+    content:"";
+    position:absolute; inset:3px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--wax-bright), var(--wax) 70%);
+    transform:scale(0);
+    transition:transform .28s cubic-bezier(.34,1.56,.64,1);
+  }
+  .seal::after{
+    content:"✦";
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px;
+    color:var(--parchment);
+    opacity:0;
+    transition:opacity .2s ease .05s;
+  }
+  li.done .seal::before{ transform:scale(1); }
+  li.done .seal::after{ opacity:1; }
+  li.done .seal.stamping::before{ animation: stamp .35s ease; }
+  @keyframes stamp{
+    0%{ transform:scale(1.9) rotate(-8deg); opacity:0.4; }
+    60%{ transform:scale(0.85) rotate(2deg); opacity:1; }
+    100%{ transform:scale(1) rotate(0deg); }
+  }
+
+  .text{
+    flex:1;
+    font-size:16px;
+    word-break:break-word;
+    transition:color .2s ease;
+  }
+  li.done .text{
+    color:var(--ink-soft);
+    text-decoration:line-through;
+    text-decoration-color:var(--wax);
+    text-decoration-thickness:1px;
+    font-style:italic;
+  }
+
+  .del{
+    flex-shrink:0;
+    background:none;
+    border:none;
+    font-size:14px;
+    cursor:pointer;
+    opacity:0.28;
+    color:var(--wax);
+    font-family:'JetBrains Mono', monospace;
+    transition:opacity .15s ease;
+    padding:4px;
+  }
+  .del:hover{ opacity:0.9; }
+
+  .empty{
+    padding:44px 4px;
+    text-align:center;
+    color:var(--ink-soft);
+    font-style:italic;
+    font-size:15px;
+    position:relative;
+    z-index:1;
+  }
+  .empty .rule{
+    width:60px; height:1px; margin:0 auto 14px;
+    background:var(--parchment-shadow);
+  }
+
+  footer{
+    padding-top:16px;
+    margin-top:4px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:relative;
+    z-index:1;
+    letter-spacing:0.02em;
+  }
+  footer button{
+    font-family:'JetBrains Mono', monospace;
+    background:none;
+    border:none;
+    color:var(--wax);
+    cursor:pointer;
+    font-size:10.5px;
+    font-weight:600;
+    padding:0;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+  }
+  footer button:hover{ text-decoration:underline; }
+
+  @media (max-width:480px){
+    .sheet{ padding:32px 22px 20px; }
+    h1{ font-size:25px; }
+    .candle-wrap{ width:42px; height:76px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mote"></div><div class="mote"></div><div class="mote"></div>
+<div class="mote"></div><div class="mote"></div><div class="mote"></div>
+
+<div class="sheet">
+  <header>
+    <div>
+      <p class="eyebrow">Project 1 · SyntecxHub</p>
+      <h1>The Nocturne Ledger</h1>
+      <p class="date" id="today"></p>
+    </div>
+    <div class="candle-wrap">
+      <svg width="52" height="92" viewBox="0 0 52 92">
+        <ellipse cx="26" cy="88" rx="18" ry="3" fill="#000" opacity="0.25"/>
+        <rect x="17" y="42" width="18" height="42" rx="2" fill="#f1e9d6"/>
+        <rect x="17" y="42" width="18" height="42" rx="2" fill="url(#waxShade)"/>
+        <path d="M17 44 C 20 40, 32 40, 35 44 L 35 48 C 32 46, 20 46, 17 48 Z" fill="#e4d8ba"/>
+        <line x1="26" y1="30" x2="26" y2="42" stroke="#3a3226" stroke-width="1.4"/>
+        <g id="flameGlow" style="transform-origin:26px 30px;">
+          <ellipse cx="26" cy="24" rx="14" ry="18" fill="#f2c465" opacity="0.35" filter="url(#blurGlow)"/>
+        </g>
+        <g id="flameCore" style="transform-origin:26px 30px;">
+          <path d="M26 8 C 32 16, 33 24, 26 30 C 19 24, 20 16, 26 8 Z" fill="url(#flameGrad)"/>
+          <path d="M26 17 C 29 21, 29 25, 26 28 C 23 25, 23 21, 26 17 Z" fill="#fff3d6" opacity="0.85"/>
+        </g>
+        <defs>
+          <linearGradient id="waxShade" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#000" stop-opacity="0.08"/>
+            <stop offset="50%" stop-color="#fff" stop-opacity="0.1"/>
+            <stop offset="100%" stop-color="#000" stop-opacity="0.12"/>
+          </linearGradient>
+          <linearGradient id="flameGrad" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#ff8c42"/>
+            <stop offset="55%" stop-color="#f2c465"/>
+            <stop offset="100%" stop-color="#fff3d6"/>
+          </linearGradient>
+          <filter id="blurGlow"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+      </svg>
+    </div>
+  </header>
+
+  <div class="input-row">
+    <input type="text" id="taskInput" placeholder="Inscribe tonight's task…" maxlength="120" />
+    <button id="addBtn">✒ Inscribe</button>
+  </div>
+
+  <div class="stats">
+    <span id="counter">0 tasks</span>
+    <div class="filters">
+      <button data-filter="all" class="active">All</button>
+      <button data-filter="active">Active</button>
+      <button data-filter="done">Sealed</button>
+    </div>
+  </div>
+
+  <ul id="list"></ul>
+  <div class="empty" id="emptyMsg" style="display:none;">
+    <div class="rule"></div>
+    The ledger lies empty tonight — inscribe your first task above
+  </div>
+
+  <footer>
+    <span>held by candlelight, kept in this browser</span>
+    <button id="clearDone">clear sealed</button>
+  </footer>
+</div>
+
+<script>
+  const STORAGE_KEY = 'nocturne-ledger-v1';
+  const input = document.getElementById('taskInput');
+  const addBtn = document.getElementById('addBtn');
+  const list = document.getElementById('list');
+  const counter = document.getElementById('counter');
+  const emptyMsg = document.getElementById('emptyMsg');
+  const filterBtns = document.querySelectorAll('.filters button');
+  const clearDoneBtn = document.getElementById('clearDone');
+  const todayEl = document.getElementById('today');
+  const flameGlow = document.getElementById('flameGlow');
+  const flameCore = document.getElementById('flameCore');
+
+  let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let filter = 'all';
+
+  todayEl.textContent = new Date().toLocaleDateString(undefined, {
+    weekday:'long', year:'numeric', month:'long', day:'numeric'
+  });
+
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }
+
+  function addTask(text){
+    text = text.trim();
+    if(!text) return;
+    tasks.push({ id: Date.now(), text, done:false });
+    save();
+    render();
+  }
+
+  function toggleTask(id, sealEl){
+    const t = tasks.find(t => t.id === id);
+    if(t){
+      t.done = !t.done;
+      if(t.done && sealEl){
+        sealEl.classList.add('stamping');
+        setTimeout(()=> sealEl.classList.remove('stamping'), 400);
+      }
+    }
+    save();
+    render();
+  }
+
+  function deleteTask(id, liEl){
+    liEl.classList.add('removing');
+    setTimeout(() => {
+      tasks = tasks.filter(t => t.id !== id);
+      save();
+      render();
+    }, 380);
+  }
+
+  function updateFlame(){
+    const doneCount = tasks.filter(t => t.done).length;
+    const pct = tasks.length === 0 ? 0 : doneCount / tasks.length;
+    const scaleY = 0.55 + pct * 0.7;
+    const glowOpacity = 0.2 + pct * 0.55;
+    const glowScale = 0.8 + pct * 0.6;
+    flameCore.style.transform = `scaleY(${scaleY})`;
+    flameGlow.style.opacity = glowOpacity;
+    flameGlow.style.transform = `scale(${glowScale})`;
+  }
+
+  function render(){
+    list.innerHTML = '';
+    let visible = tasks;
+    if(filter === 'active') visible = tasks.filter(t => !t.done);
+    if(filter === 'done') visible = tasks.filter(t => t.done);
+
+    if(visible.length === 0){
+      emptyMsg.style.display = 'block';
+      emptyMsg.innerHTML = '<div class="rule"></div>' + (tasks.length === 0
+        ? 'The ledger lies empty tonight — inscribe your first task above'
+        : 'Nothing to show in this view');
+    } else {
+      emptyMsg.style.display = 'none';
+    }
+
+    visible.forEach(t => {
+      const li = document.createElement('li');
+      li.className = t.done ? 'done' : '';
+
+      const seal = document.createElement('span');
+      seal.className = 'seal';
+      seal.onclick = () => toggleTask(t.id, seal);
+
+      const text = document.createElement('span');
+      text.className = 'text';
+      text.textContent = t.text;
+
+      const del = document.createElement('button');
+      del.className = 'del';
+      del.textContent = '✕';
+      del.onclick = () => deleteTask(t.id, li);
+
+      li.append(seal, text, del);
+      list.appendChild(li);
+    });
+
+    const remaining = tasks.filter(t => !t.done).length;
+    counter.textContent = `${remaining} of ${tasks.length} task${tasks.length===1?'':'s'} unfinished`;
+    updateFlame();
+  }
+
+  addBtn.onclick = () => { addTask(input.value); input.value=''; input.focus(); };
+  input.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ addTask(input.value); input.value=''; }
+  });
+
+  filterBtns.forEach(btn => {
+    btn.onclick = () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filter = btn.dataset.filter;
+      render();
+    };
+  });
+
+  clearDoneBtn.onclick = () => {
+    tasks = tasks.filter(t => !t.done);
+    save();
+    render();
+  };
+
+  render();
+</script>
+
+</body>
+</html>
